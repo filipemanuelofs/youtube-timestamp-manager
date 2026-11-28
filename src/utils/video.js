@@ -21,6 +21,9 @@ export function getVideoId() {
  * @returns {HTMLVideoElement|null} Elemento de vídeo ou `null` se ausente.
  */
 export function getVideo() {
+  if (elements.video instanceof Element && !elements.video.isConnected) {
+    elements.video = null;
+  }
   if (!elements.video) {
     elements.video = document.querySelector("video");
   }

@@ -358,6 +358,9 @@
     return state.videoId;
   }
   function getVideo() {
+    if (elements.video instanceof Element && !elements.video.isConnected) {
+      elements.video = null;
+    }
     if (!elements.video) {
       elements.video = document.querySelector("video");
     }
@@ -2357,11 +2360,21 @@
          * Salva automaticamente e atualiza os marcadores de progresso.
          * Notifica a criação: pelo atalho de teclado, com o painel minimizado ou em
          * tela cheia, o toast é o único sinal de que o timestamp existe.
+         * Se o player ainda não expuser um tempo confiável, pede uma nova tentativa.
          */
         addStamp() {
           const video = getVideo();
           if (!video) return;
-          const time = Math.max(0, Math.floor(video.currentTime - 5));
+          const currentTime = video.currentTime;
+          if (!Number.isFinite(currentTime) || video.readyState === 0) {
+            showNotification("\u26A0\uFE0F Timestamp unavailable. Please try again.");
+            return;
+          }
+          const time = Math.max(0, Math.floor(currentTime - 5));
+          if (video.duration === Infinity && time === 0) {
+            showNotification("\u26A0\uFE0F Timestamp unavailable. Please try again.");
+            return;
+          }
           const textInput = ui.createTimestampItem(time);
           textInput.focus();
           handlers.saveCurrentTimestamps();

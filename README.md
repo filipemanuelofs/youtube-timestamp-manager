@@ -85,7 +85,8 @@ The selection controls only show up once the list has more than 3 timestamps —
 
    - Click "Add Timestamp" at the desired moment, or press the keyboard
      shortcut (**Shift+S** out of the box) — it works in fullscreen and with the
-     panel minimized, and a toast confirms every timestamp
+     panel minimized. A toast confirms success; if the video time is temporarily
+     unavailable, it asks you to try again
    - Type a note in the text field
    - Repeat to add more timestamps
 

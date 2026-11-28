@@ -86,7 +86,8 @@ Os controles de seleção só aparecem quando a lista passa de 3 timestamps — 
 
    - Clique em "Add Timestamp" no momento desejado, ou use o atalho de teclado
      (**Shift+S** de fábrica) — ele funciona em tela cheia e com o painel
-     minimizado, e uma notificação confirma cada timestamp
+     minimizado. Uma notificação confirma o sucesso; se o tempo do vídeo estiver
+     temporariamente indisponível, ela pede para você tentar de novo
    - Digite uma anotação no campo de texto
    - Repita para adicionar mais timestamps
 

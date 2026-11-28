@@ -104,12 +104,30 @@ describe("getVideo", () => {
     expect(getVideo()).toBe(video);
   });
 
-  it("caches result in elements.video", () => {
+  it("keeps the cached video while it remains connected", () => {
     const video = document.createElement("video");
     document.body.appendChild(video);
     getVideo();
-    document.body.innerHTML = "";
+    document.body.appendChild(document.createElement("video"));
     expect(getVideo()).toBe(video);
+  });
+
+  it("replaces the cached video after it leaves the DOM", () => {
+    const oldVideo = document.createElement("video");
+    document.body.appendChild(oldVideo);
+    getVideo();
+
+    oldVideo.remove();
+    const currentVideo = document.createElement("video");
+    document.body.appendChild(currentVideo);
+
+    expect(getVideo()).toBe(currentVideo);
+  });
+
+  it("keeps a fake video injected directly into the cache", () => {
+    const fakeVideo = { currentTime: 10, duration: 100 };
+    elements.video = fakeVideo;
+    expect(getVideo()).toBe(fakeVideo);
   });
 
   it("returns null if no video in DOM", () => {

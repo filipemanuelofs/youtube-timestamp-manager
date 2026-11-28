@@ -97,6 +97,50 @@ describe("addStamp", () => {
     expect(readListItems()).toEqual([{ time: "0", note: "" }]);
   });
 
+  it("adds a valid timestamp from a live video", () => {
+    stubVideo({ currentTime: 3605, duration: Infinity });
+    handlers.addStamp();
+    expect(readListItems()).toEqual([{ time: "3600", note: "" }]);
+  });
+
+  it("asks to retry when a live video temporarily reports zero", () => {
+    stubVideo({ currentTime: 0, duration: Infinity });
+    const createSpy = vi.spyOn(ui, "createTimestampItem");
+
+    handlers.addStamp();
+
+    expect(createSpy).not.toHaveBeenCalled();
+    expect(readListItems()).toEqual([]);
+    expect(loadTimestamps("vid1")).toEqual([]);
+    expect(progressMarkers.updateMarkers).not.toHaveBeenCalled();
+    expect(notifySpy).toHaveBeenCalledTimes(1);
+    expect(notifySpy).toHaveBeenCalledWith(
+      "⚠️ Timestamp unavailable. Please try again.",
+    );
+  });
+
+  it.each([NaN, Infinity, -Infinity])(
+    "asks to retry when the current time is %s",
+    (currentTime) => {
+      stubVideo({ currentTime });
+      handlers.addStamp();
+      expect(readListItems()).toEqual([]);
+      expect(notifySpy).toHaveBeenCalledWith(
+        "⚠️ Timestamp unavailable. Please try again.",
+      );
+    },
+  );
+
+  it("asks to retry before the video metadata is ready", () => {
+    const video = stubVideo({ currentTime: 65 });
+    video.readyState = 0;
+    handlers.addStamp();
+    expect(readListItems()).toEqual([]);
+    expect(notifySpy).toHaveBeenCalledWith(
+      "⚠️ Timestamp unavailable. Please try again.",
+    );
+  });
+
   it("persists the new stamp right away", () => {
     stubVideo({ currentTime: 100 });
     handlers.addStamp();
