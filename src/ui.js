@@ -766,10 +766,12 @@ export const ui = {
     handlers.watchTime();
 
     setTimeout(() => {
+      if (elements.pane !== pane) return;
       handlers.loadSavedTimestamps();
     }, 1000);
 
     setTimeout(() => {
+      if (elements.pane !== pane) return;
       progressMarkers.init();
     }, 1500);
 

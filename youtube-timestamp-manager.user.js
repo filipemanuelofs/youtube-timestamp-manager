@@ -1846,9 +1846,11 @@
           drag.init(pane, header);
           handlers.watchTime();
           setTimeout(() => {
+            if (elements.pane !== pane) return;
             handlers.loadSavedTimestamps();
           }, 1e3);
           setTimeout(() => {
+            if (elements.pane !== pane) return;
             progressMarkers.init();
           }, 1500);
           setMinimized(ui.getStartMinimizedSetting());
@@ -2656,12 +2658,15 @@
         initTimestampManager();
       }
       var lastUrl = location.href;
+      var navigationTimer;
       var onNavigate = () => {
         const url = location.href;
         if (url !== lastUrl) {
           lastUrl = url;
           state.videoId = null;
-          setTimeout(() => {
+          clearTimeout(navigationTimer);
+          navigationTimer = setTimeout(() => {
+            navigationTimer = null;
             if (shouldShowTimestampManager()) {
               initTimestampManager();
             } else {

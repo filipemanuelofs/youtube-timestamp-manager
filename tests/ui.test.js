@@ -390,6 +390,21 @@ describe("init", () => {
     expect(progressMarkers.init).toHaveBeenCalled();
   });
 
+  it("ignores delayed callbacks from a pane that was replaced", () => {
+    const load = vi
+      .spyOn(handlers, "loadSavedTimestamps")
+      .mockImplementation(() => {});
+    const stalePane = ui.init();
+
+    stalePane.remove();
+    const currentPane = ui.init();
+    vi.advanceTimersByTime(1500);
+
+    expect(elements.pane).toBe(currentPane);
+    expect(load).toHaveBeenCalledOnce();
+    expect(progressMarkers.init).toHaveBeenCalledOnce();
+  });
+
   it("starts minimized by default", () => {
     expect(ui.init().className).toBe("minimized");
   });

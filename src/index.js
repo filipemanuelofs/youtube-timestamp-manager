@@ -12,12 +12,15 @@ if (document.readyState === "loading") {
 }
 
 let lastUrl = location.href;
+let navigationTimer;
 const onNavigate = () => {
   const url = location.href;
   if (url !== lastUrl) {
     lastUrl = url;
     state.videoId = null;
-    setTimeout(() => {
+    clearTimeout(navigationTimer);
+    navigationTimer = setTimeout(() => {
+      navigationTimer = null;
       if (shouldShowTimestampManager()) {
         initTimestampManager();
       } else {

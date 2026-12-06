@@ -157,6 +157,18 @@ describe("SPA navigation", () => {
     expect(lifecycle.initTimestampManager).toHaveBeenCalledOnce();
   });
 
+  it("coalesces rapid navigations and reacts only to the final URL", async () => {
+    await loadUserscript();
+    lifecycle.initTimestampManager.mockClear();
+
+    history.pushState({}, "", "/watch?v=first");
+    history.pushState({}, "", "/watch?v=final");
+    vi.advanceTimersByTime(100);
+
+    expect(location.pathname + location.search).toBe("/watch?v=final");
+    expect(lifecycle.initTimestampManager).toHaveBeenCalledOnce();
+  });
+
   it("drops the cached video id so the new page resolves its own", async () => {
     await loadUserscript();
     state.videoId = "stale";
